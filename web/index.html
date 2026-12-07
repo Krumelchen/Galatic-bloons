@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Galactic Bloons – Tower Defense</title>
+  <title>Galactic Bloons – Ultra Tower Defense</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=20261115l" />
+  <link rel="stylesheet" href="./style.css?v=20261207a" />
 </head>
-<body>
+<body data-map="grass">
   <div id="app">
     <div class="game-area">
       <div class="stage-wrap">
@@ -17,92 +17,244 @@
           <canvas id="game" width="1024" height="576"></canvas>
         </main>
 
+        <!-- Top-Left HUD -->
         <div class="hud-floating-left">
-          <div id="core">❤️ 100/100</div>
-          <div id="credits">💰 400</div>
-          <div id="score">🏆 0</div>
+          <div id="core" class="hud-stat">❤️ 100/100</div>
+          <div id="shieldBadge" class="hud-stat shield hidden">🛡️ 0</div>
+          <div id="credits" class="hud-stat">💰 450</div>
+          <div id="starsHud" class="hud-stat stars">⭐ 50</div>
+          <div id="score" class="hud-stat">🏆 0</div>
         </div>
 
+        <!-- Top-Center Boss & Combo Stack -->
+        <div class="hud-top-center">
+          <div id="bossBar" class="boss-bar hidden">
+            <div class="boss-bar-head">
+              <span id="bossBarName">💀 M.O.A.B.</span>
+              <span id="bossBarHp">1900 / 1900</span>
+            </div>
+            <div class="boss-bar-track">
+              <div id="bossBarFill" class="boss-bar-fill"></div>
+            </div>
+          </div>
+          <div id="bossBanner" class="boss-banner hidden">⚠️ BOSS-ALARM!</div>
+          <div id="comboBadge" class="combo-badge hidden">🔥 0× COMBO</div>
+        </div>
+
+        <!-- Top-Right HUD -->
         <div class="hud-floating-right">
-          <div id="wave">🌊 0/100</div>
+          <div class="wave-box">
+            <div id="wave">🌊 0/100</div>
+            <div class="wave-progress-track">
+              <div id="waveProgressFill" class="wave-progress-fill"></div>
+            </div>
+          </div>
           <div class="hud-actions">
-            <button id="statsBtn">📊</button>
-            <button id="pauseBtn">⏸️</button>
-            <button id="soundBtn">🔊</button>
+            <button id="statsBtn" title="Statistik">📊</button>
+            <button id="dexBtn" title="Bloon-Dex">📖</button>
+            <button id="achBtn" title="Erfolge & Medaillen">🏅</button>
+            <button id="pauseBtn" title="Pause (Leertaste)">⏸️</button>
+            <button id="soundBtn" title="Sound (M)">🔊</button>
+            <button id="musicBtn" title="Musik">🎵</button>
+            <button id="homeBtn" title="Hauptmenü">🏠</button>
           </div>
         </div>
 
+        <!-- Next-Wave Preview & Active Buffs -->
+        <div class="hud-sub-row">
+          <button id="wavePreview" class="wave-preview" title="Nächste Welle starten"></button>
+          <div id="activeBuffs" class="active-buffs"></div>
+        </div>
+
+        <!-- Non-Blocking Floating Tower Inspector -->
+        <div id="towerInspector" class="tower-inspector hidden">
+          <div class="insp-header">
+            <img id="inspThumb" class="insp-thumb" alt="" />
+            <div class="insp-title-wrap">
+              <div class="insp-title-row">
+                <h4 id="inspName">Laser-Affe</h4>
+                <span id="inspPathBadge" class="insp-path-badge hidden"></span>
+              </div>
+              <div class="insp-sub-row">
+                <span id="inspStars" class="insp-stars">★1/6</span>
+                <span id="inspPops" class="insp-pops">💥 0 Pops</span>
+              </div>
+              <div id="inspBuffs" class="insp-buffs"></div>
+            </div>
+            <button id="inspCloseBtn" class="insp-close" title="Schließen (Esc)">✕</button>
+          </div>
+
+          <div class="insp-stats" id="inspStats"></div>
+
+          <div class="insp-targets" id="inspTargets">
+            <button type="button" data-mode="first">🥇 Erster</button>
+            <button type="button" data-mode="last">🥉 Letzter</button>
+            <button type="button" data-mode="strong">💪 Stark</button>
+            <button type="button" data-mode="near">📍 Nah</button>
+          </div>
+
+          <button id="inspUpgradeBtn" class="insp-upgrade-btn">⬆ Upgraden (95💰)</button>
+
+          <div id="inspBranchPicker" class="insp-branch-picker hidden">
+            <button type="button" id="inspBranchA" class="branch-card branch-a"></button>
+            <button type="button" id="inspBranchB" class="branch-card branch-b"></button>
+          </div>
+
+          <div class="insp-footer">
+            <button id="inspSellBtn" class="insp-sell-btn">💰 Verkaufen (+60)</button>
+            <span class="insp-keys">[U] Upg • [Tab] Ziel • [Entf] Verk.</span>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Bar -->
         <div class="bottom-floating">
           <div id="abilities" class="abilities">
-            <button id="abilSlow">🐌 Slow (20💰)</button>
-            <button id="abilCredits">💰 Bonus (50💰)</button>
-            <button id="abilBoost">⚡ Boost (30💰)</button>
+            <button id="abilSlow" data-key="slow"><span class="cd-fill"></span><span class="ab-label">❄️ Frost (40)</span><kbd>Q</kbd></button>
+            <button id="abilSupply" data-key="supply"><span class="cd-fill"></span><span class="ab-label">📦 Abwurf</span><kbd>W</kbd></button>
+            <button id="abilBoost" data-key="boost"><span class="cd-fill"></span><span class="ab-label">⚡ Boost (60)</span><kbd>E</kbd></button>
+            <button id="abilOrbital" data-key="orbital"><span class="cd-fill"></span><span class="ab-label">☄️ Meteor (120)</span><kbd>R</kbd></button>
           </div>
-          <button id="autoWaveBtn">🔄 Auto</button>
-          <button id="clearSelection">✕ Clear</button>
-          <p id="hint">🌿 Tower auswählen und auf eine freie Fläche tippen</p>
+          <button id="autoWaveBtn" title="Auto-Welle (A)">🔄 Auto</button>
+          <button id="clearSelection" title="Auswahl aufheben (Esc)">✕ Clear</button>
+          <p id="hint">🌿 Turm wählen (oder ziehen) &amp; auf freies Feld tippen</p>
         </div>
       </div>
 
+      <!-- Right Sidebar -->
       <aside class="tower-panel">
         <div class="sidebar-top">
           <button id="shopBtn">🛒 Shop</button>
-          <button id="mapBtn">🗺️ Map</button>
+          <button id="mapBtn">🗺️ Karte</button>
         </div>
         <div class="tower-row" id="towerButtons"></div>
         <div class="sidebar-bottom">
-          <button id="speedBtn">⏩ 1×</button>
-          <button id="startWave">▶ Start</button>
+          <button id="speedBtn" title="Tempo (F)">⏩ 1×</button>
+          <button id="startWave" title="Welle starten (Leertaste)">▶ Start</button>
         </div>
       </aside>
     </div>
 
-    <div id="upgradePopup" class="popup hidden">
-      <div class="popup-content">
-        <h3 id="upgradeTitle">🔫 Laser ★1</h3>
-        <p id="upgradeStats">Schaden: 12 → 14</p>
-        <p id="upgradeStats2">Reichweite: 2.8 → 3.0</p>
-        <div class="target-mode">
-          <label>Ziel-Modus:</label>
-          <select id="targetSelect">
-            <option value="first">🥇 Erster</option>
-            <option value="last">🥉 Letzter</option>
-            <option value="strong">💪 Stärkster</option>
-            <option value="near">📍 Nächster</option>
-          </select>
+    <!-- Epic Title Screen Overlay -->
+    <div id="titleScreen" class="title-overlay">
+      <div class="title-card">
+        <div class="title-hero">
+          <div class="title-pill">✨ ULTRA EDITION • 10 TÜRME • 6 WELTEN</div>
+          <h1>GALACTIC BLOONS</h1>
+          <p class="title-sub">Verteidige den Galaxie-Kern durch 100+ Wellen mit Evolutions-Pfaden &amp; Synergien!</p>
         </div>
-        <button id="upgradeBtn">⬆ Upgraden (100⭐)</button>
-        <button id="sellBtn">💰 Verkaufen (+50)</button>
-        <button id="closePopupBtn">✕ Schließen</button>
+
+        <div class="title-section-label">🗺️ Welt wählen</div>
+        <div id="titleMapGrid" class="title-map-grid"></div>
+
+        <div class="title-section-label">⚔️ Schwierigkeit</div>
+        <div id="titleDiffRow" class="title-diff-row"></div>
+
+        <div class="title-cta-row">
+          <button id="playBtn" class="btn-play">▶ SPIELEN</button>
+          <button id="resumeBtn" class="btn-resume hidden">💾 Fortsetzen</button>
+        </div>
+
+        <div class="title-footer-row">
+          <button id="titleShopBtn">⭐ Galaxie-Labor (<span id="titleStarsCount">50</span>⭐)</button>
+          <button id="titleAchBtn">🏅 Erfolge</button>
+          <button id="titleDexBtn">📖 Bloon-Dex</button>
+        </div>
       </div>
     </div>
 
+    <!-- Tabbed Shop Popup -->
     <div id="shopPopup" class="popup hidden">
-      <div class="popup-content">
-        <h3>🛒 Shop</h3>
-        <div id="shopItems"></div>
-        <button id="closeShopBtn">✕ Schließen</button>
+      <div class="popup-content popup-wide">
+        <div class="popup-head-row">
+          <h3>🛒 Galaktischer Shop</h3>
+          <div id="shopBalance" class="shop-balance">💰 450 • ⭐ 50</div>
+        </div>
+        <div class="shop-tabs">
+          <button type="button" id="tabMatchShop" class="shop-tab active">⚡ Feld-Shop (💰)</button>
+          <button type="button" id="tabPermShop" class="shop-tab">⭐ Galaxie-Labor (⭐)</button>
+        </div>
+        <div id="shopItems" class="shop-list"></div>
+        <button id="closeShopBtn" class="btn-close">✕ Schließen</button>
       </div>
     </div>
 
+    <!-- Map Popup -->
     <div id="mapPopup" class="popup hidden">
+      <div class="popup-content popup-wide">
+        <h3>🗺️ Karte &amp; Modus wählen</h3>
+        <div id="mapDiffRow" class="title-diff-row compact"></div>
+        <div id="mapList" class="map-grid"></div>
+        <button id="closeMapBtn" class="btn-close">✕ Schließen</button>
+      </div>
+    </div>
+
+    <!-- Bloon-Dex Popup -->
+    <div id="dexPopup" class="popup hidden">
+      <div class="popup-content popup-wide">
+        <h3>📖 Bloon-Dex (18 Gegnertypen)</h3>
+        <div id="dexList" class="dex-grid"></div>
+        <button id="closeDexBtn" class="btn-close">✕ Schließen</button>
+      </div>
+    </div>
+
+    <!-- Achievements & Medals Popup -->
+    <div id="achPopup" class="popup hidden">
+      <div class="popup-content popup-wide">
+        <h3>🏅 Erfolge &amp; Medaillen</h3>
+        <div id="achMedalSummary" class="ach-medal-summary"></div>
+        <div id="achList" class="ach-grid"></div>
+        <button id="closeAchBtn" class="btn-close">✕ Schließen</button>
+      </div>
+    </div>
+
+    <!-- Stats & Settings Overlay -->
+    <div id="statsOverlay" class="popup hidden">
+      <div class="popup-content popup-wide">
+        <h3>📊 Gefechts-Statistik</h3>
+        <div id="statsContent" class="stats-grid"></div>
+        <div id="statsMvp" class="mvp-card hidden"></div>
+        <label class="toggle-row">
+          <input type="checkbox" id="dmgNumsToggle" checked />
+          <span>💥 Schadenszahlen &amp; Krits auf Karte anzeigen</span>
+        </label>
+        <button id="closeStatsBtn" class="btn-close">✕ Schließen</button>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pausePopup" class="popup hidden">
       <div class="popup-content">
-        <h3>🗺️ Karte wählen</h3>
-        <div id="mapList"></div>
-        <button id="closeMapBtn">✕ Schließen</button>
+        <h3>⏸️ Spiel pausiert</h3>
+        <button id="resumeGameBtn" class="btn-green">▶ Weiterspielen</button>
+        <button id="restartGameBtn" class="btn-amber">🔄 Partie neu starten</button>
+        <button id="pauseMapBtn">🗺️ Karte wechseln</button>
+        <button id="pauseHomeBtn" class="btn-close">🏠 Zum Hauptmenü</button>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Overlay -->
+    <div id="endOverlay" class="popup hidden">
+      <div class="popup-content popup-wide end-card">
+        <div id="endBanner" class="end-banner">⭐ VICTORY! ⭐</div>
+        <div id="endMedalBadge" class="end-medal hidden"></div>
+        <div id="endStats" class="stats-grid"></div>
+        <div id="endMvp" class="mvp-card hidden"></div>
+        <div class="end-actions">
+          <button id="endlessBtn" class="btn-purple hidden">∞ Endlos-Modus (Welle 101+)</button>
+          <button id="playAgainBtn" class="btn-green">🔄 Nochmal spielen</button>
+          <button id="endHomeBtn" class="btn-close">🏠 Hauptmenü</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="statsOverlay" class="popup hidden">
-    <div class="popup-content">
-      <h3>📊 Statistik</h3>
-      <div id="statsContent"></div>
-      <button id="closeStatsBtn">✕ Schließen</button>
-    </div>
-  </div>
+  <!-- Achievement Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <meta http-equiv="pragma" content="no-cache" />
-  <script src="./game.js?v=20261115l"></script>
+  <script src="./data.js?v=20261207a"></script>
+  <script src="./audio.js?v=20261207a"></script>
+  <script src="./renderer.js?v=20261207a"></script>
+  <script src="./game.js?v=20261207a"></script>
 </body>
 </html>
